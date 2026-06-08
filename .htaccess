@@ -1,6 +1,17 @@
-# Редирект с http на https создан автоматически при заказе бесплатного ssl-сертификата
 RewriteEngine On
-RewriteCond %{SERVER_PORT} !^443$
-RewriteRule .* https://%{SERVER_NAME}%{REQUEST_URI} [R,L]
-# Конец редиректа
 
+# The home page has one canonical URL.
+RewriteCond %{THE_REQUEST} \s/+index\.html(?:[?\s]) [NC]
+RewriteRule ^index\.html$ https://basiscapital70.ru/ [R=301,L,NE]
+
+# Redirect aliases and www to the canonical host.
+RewriteCond %{HTTP_HOST} !^basiscapital70\.ru$ [NC]
+RewriteRule ^ https://basiscapital70.ru%{REQUEST_URI} [R=301,L,NE]
+
+# Force HTTPS without creating loops behind a reverse proxy.
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^ https://basiscapital70.ru%{REQUEST_URI} [R=301,L,NE]
+
+# Backward-compatible redirect for the correctly spelled container URL.
+Redirect 301 /container.html https://basiscapital70.ru/contaner.html
